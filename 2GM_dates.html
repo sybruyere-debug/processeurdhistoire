@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Chronologie de la Seconde Guerre mondiale</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            color: #333;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+        
+        h2 {
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #34495e;
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        .mode-selection {
+            display: grid;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .mode-card {
+            border: 2px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .mode-card:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+        
+        .mode-card h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .mode-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .question-container {
+            margin: 30px 0;
+        }
+        
+        .question {
+            font-size: 18px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option:hover {
+            background: #f8f9fa;
+        }
+        
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+        
+        .option.correct {
+            background: #c8e6c9;
+            border-color: #4caf50;
+        }
+        
+        .option.incorrect {
+            background: #ffcdd2;
+            border-color: #f44336;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .feedback.correct {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+        
+        .feedback.incorrect {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        .progress {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: #666;
+        }
+        
+        .timer {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+        
+        .results {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 20px 0;
+        }
+        
+        .results-details {
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .result-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid;
+        }
+        
+        .result-item.correct {
+            background: #f1f8f4;
+            border-color: #4caf50;
+        }
+        
+        .result-item.incorrect {
+            background: #fef5f5;
+            border-color: #f44336;
+        }
+        
+        .matching-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .matching-column h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .matching-item {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .matching-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .matching-item.selected {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+        
+        .matching-item.matched {
+            background: #c8e6c9;
+            border-color: #4caf50;
+            cursor: default;
+        }
+        
+        .matching-item.incorrect-match {
+            background: #ffcdd2;
+            border-color: #f44336;
+        }
+        
+        .back-button {
+            background: #95a5a6;
+            margin-right: 10px;
+        }
+        
+        .back-button:hover {
+            background: #7f8c8d;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        footer a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- Écran d'accueil -->
+    <div id="home-screen" class="screen active">
+        <h1>Chronologie de la Seconde Guerre mondiale</h1>
+        <p style="text-align: center; margin-bottom: 30px; font-size: 18px; color: #666;">
+            Choisissez un mode d'entraînement
+        </p>
+        
+        <div class="mode-selection">
+            <div class="mode-card" onclick="startMode('learning')">
+                <h3>📚 Mode Apprentissage (QCM)</h3>
+                <p>
+                    Apprenez les dates de manière progressive avec un QCM chronologique. 
+                    Les événements sont présentés dans l'ordre pour faciliter la mémorisation. 
+                    Vous recevrez un feedback immédiat après chaque réponse.
+                </p>
+            </div>
+            
+            <div class="mode-card" onclick="startMode('matching')">
+                <h3>🔗 Mode Appariement</h3>
+                <p>
+                    Associez chaque événement à sa date correcte. Les questions sont présentées 
+                    dans un ordre aléatoire pour tester votre mémoire. Cliquez sur un événement 
+                    puis sur sa date correspondante pour créer une paire.
+                </p>
+            </div>
+            
+            <div class="mode-card" onclick="startMode('evaluation')">
+                <h3>⏱️ Mode Évaluation</h3>
+                <p>
+                    Testez vos connaissances avec un QCM chronométré. Les questions sont 
+                    présentées dans le désordre. À la fin, vous recevrez un bilan détaillé 
+                    de vos résultats avec le temps écoulé et vos erreurs.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Écran Mode Apprentissage -->
+    <div id="learning-screen" class="screen">
+        <h1>Mode Apprentissage</h1>
+        <div class="progress" id="learning-progress"></div>
+        <div class="question-container" id="learning-question"></div>
+        <button onclick="goHome()" class="back-button">Retour au menu</button>
+    </div>
+    
+    <!-- Écran Mode Appariement -->
+    <div id="matching-screen" class="screen">
+        <h1>Mode Appariement</h1>
+        <div class="progress" id="matching-progress"></div>
+        <div id="matching-container"></div>
+        <button onclick="goHome()" class="back-button">Retour au menu</button>
+    </div>
+    
+    <!-- Écran Mode Évaluation -->
+    <div id="evaluation-screen" class="screen">
+        <h1>Mode Évaluation</h1>
+        <div class="timer" id="timer">00:00</div>
+        <div class="progress" id="evaluation-progress"></div>
+        <div class="question-container" id="evaluation-question"></div>
+        <button onclick="goHome()" class="back-button">Retour au menu</button>
+    </div>
+    
+    <!-- Écran Résultats -->
+    <div id="results-screen" class="screen">
+        <h1>Résultats de l'évaluation</h1>
+        <div class="results">
+            <p style="font-size: 20px; color: #666;">Votre score</p>
+            <div class="score" id="final-score"></div>
+            <p style="font-size: 18px; color: #666;" id="time-taken"></p>
+        </div>
+        <div class="results-details" id="results-details"></div>
+        <button onclick="goHome()">Retour au menu</button>
+        <button onclick="startMode('evaluation')">Recommencer l'évaluation</button>
+    </div>
+
+    <script>
+        // Données des questions
+        const chronology = [
+            {
+                event: "Hitler est nommé chancelier de la République de Weimar",
+                date: "30 janvier 1933",
+                year: 1933
+            },
+            {
+                event: "Fin de la République de Weimar et début du IIIème Reich",
+                date: "1934",
+                year: 1934
+            },
+            {
+                event: "Le Japon entame une politique de conquête en Asie Pacifique",
+                date: "1934-42",
+                year: 1934
+            },
+            {
+                event: "Adoption des lois antisémites de Nuremberg en Allemagne",
+                date: "1935",
+                year: 1935
+            },
+            {
+                event: "Annexion de l'Autriche par l'Allemagne (Anschluss)",
+                date: "Mars 1938",
+                year: 1938
+            },
+            {
+                event: "L'Allemagne attaque la Pologne",
+                date: "1er septembre 1939",
+                year: 1939.67
+            },
+            {
+                event: "La France et le Royaume-Uni déclarent la guerre à l'Allemagne",
+                date: "3 septembre 1939",
+                year: 1939.68
+            },
+            {
+                event: "Début de la Seconde Guerre mondiale",
+                date: "3 septembre 1939",
+                year: 1939.68
+            },
+            {
+                event: "Les forces de l'Axe conquièrent une grande partie de l'Europe",
+                date: "1939-42",
+                year: 1939
+            },
+            {
+                event: "L'Allemagne attaque l'URSS (rupture du pacte de non agression)",
+                date: "Juin 1941",
+                year: 1941
+            },
+            {
+                event: "Le Japon attaque Pearl Harbor, les États-Unis entrent en guerre",
+                date: "7 décembre 1941",
+                year: 1941.93
+            },
+            {
+                event: "Tournant de la guerre, premières victoires Alliées",
+                date: "1942",
+                year: 1942
+            },
+            {
+                event: "Reconquête Alliée",
+                date: "1942-1945",
+                year: 1942
+            },
+            {
+                event: "Débarquement des Alliés en Normandie",
+                date: "6 juin 1944",
+                year: 1944.43
+            },
+            {
+                event: "Libération de Paris",
+                date: "25 août 1944",
+                year: 1944.65
+            },
+            {
+                event: "Capitulation de l'Allemagne, fin de la guerre en Europe",
+                date: "8 mai 1945",
+                year: 1945.35
+            },
+            {
+                event: "Bombes atomiques sur Hiroshima et Nagasaki, capitulation du Japon",
+                date: "6 et 9 août 1945",
+                year: 1945.61
+            }
+        ];
+
+        let currentMode = '';
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let startTime = null;
+        let timerInterval = null;
+        let shuffledQuestions = [];
+        
+        // Variables pour le mode appariement
+        let matchingEvents = [];
+        let matchingDates = [];
+        let selectedEvent = null;
+        let selectedDate = null;
+        let matchedPairs = [];
+        let currentMatchingSet = 0;
+        let allMatchingSets = [];
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goHome() {
+            showScreen('home-screen');
+            currentMode = '';
+            currentQuestion = 0;
+            userAnswers = [];
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function startMode(mode) {
+            currentMode = mode;
+            currentQuestion = 0;
+            userAnswers = [];
+            
+            if (mode === 'learning') {
+                showScreen('learning-screen');
+                displayLearningQuestion();
+            } else if (mode === 'matching') {
+                showScreen('matching-screen');
+                initializeMatching();
+            } else if (mode === 'evaluation') {
+                showScreen('evaluation-screen');
+                shuffledQuestions = [...chronology].sort(() => Math.random() - 0.5);
+                startTime = Date.now();
+                startTimer();
+                displayEvaluationQuestion();
+            }
+        }
+
+        function displayLearningQuestion() {
+            const container = document.getElementById('learning-question');
+            const progress = document.getElementById('learning-progress');
+            
+            if (currentQuestion >= chronology.length) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <h2 style="color: #27ae60;">Félicitations !</h2>
+                        <p style="font-size: 18px; margin-top: 20px;">
+                            Vous avez terminé le mode apprentissage.
+                        </p>
+                    </div>
+                `;
+                progress.innerHTML = '';
+                return;
+            }
+            
+            const question = chronology[currentQuestion];
+            progress.innerHTML = `Question ${currentQuestion + 1} / ${chronology.length}`;
+            
+            // Générer des options de réponse
+            const options = generateOptions(question.date);
+            
+            container.innerHTML = `
+                <div class="question">Quelle est la date de cet événement ?<br>
+                « ${question.event} »</div>
+                <div class="options">
+                    ${options.map(opt => `
+                        <div class="option" onclick="checkLearningAnswer('${opt}', '${question.date}')">
+                            ${opt}
+                        </div>
+                    `).join('')}
+                </div>
+                <div id="feedback"></div>
+            `;
+        }
+
+        function generateOptions(correctDate) {
+            const options = [correctDate];
+            const allDates = chronology.map(q => q.date).filter(d => d !== correctDate);
+            
+            while (options.length < 4 && allDates.length > 0) {
+                const randomIndex = Math.floor(Math.random() * allDates.length);
+                const date = allDates[randomIndex];
+                if (!options.includes(date)) {
+                    options.push(date);
+                }
+                allDates.splice(randomIndex, 1);
+            }
+            
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        function checkLearningAnswer(selected, correct) {
+            const options = document.querySelectorAll('#learning-question .option');
+            const feedbackDiv = document.getElementById('feedback');
+            
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                if (opt.textContent.trim() === correct) {
+                    opt.classList.add('correct');
+                } else if (opt.textContent.trim() === selected) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            const isCorrect = selected === correct;
+            feedbackDiv.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+            feedbackDiv.innerHTML = isCorrect 
+                ? '✓ Bonne réponse !' 
+                : `✗ La bonne réponse était : ${correct}`;
+            
+            // Ajouter le bouton suivant
+            feedbackDiv.innerHTML += '<br><button onclick="nextLearningQuestion()" style="margin-top: 15px;">Suivant</button>';
+        }
+        
+        function nextLearningQuestion() {
+            currentQuestion++;
+            displayLearningQuestion();
+        }
+
+        function initializeMatching() {
+            // Créer des séries de 5 événements
+            const shuffledChronology = [...chronology].sort(() => Math.random() - 0.5);
+            allMatchingSets = [];
+            
+            for (let i = 0; i < shuffledChronology.length; i += 5) {
+                allMatchingSets.push(shuffledChronology.slice(i, i + 5));
+            }
+            
+            currentMatchingSet = 0;
+            loadMatchingSet();
+        }
+        
+        function loadMatchingSet() {
+            if (currentMatchingSet >= allMatchingSets.length) {
+                // Toutes les séries sont terminées
+                const container = document.getElementById('matching-container');
+                const progress = document.getElementById('matching-progress');
+                
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <h2 style="color: #27ae60;">Félicitations !</h2>
+                        <p style="font-size: 18px; margin-top: 20px;">
+                            Vous avez terminé toutes les séries d'appariement.
+                        </p>
+                    </div>
+                `;
+                progress.innerHTML = '';
+                return;
+            }
+            
+            const currentSet = allMatchingSets[currentMatchingSet];
+            
+            // Mélanger les événements et les dates pour cette série
+            matchingEvents = [...currentSet].sort(() => Math.random() - 0.5);
+            matchingDates = [...currentSet].map(q => ({event: q.event, date: q.date}))
+                .sort(() => Math.random() - 0.5);
+            
+            selectedEvent = null;
+            selectedDate = null;
+            matchedPairs = [];
+            
+            displayMatching();
+        }
+
+        function displayMatching() {
+            const container = document.getElementById('matching-container');
+            const progress = document.getElementById('matching-progress');
+            
+            const currentSetSize = matchingEvents.length;
+            const totalSets = allMatchingSets.length;
+            
+            progress.innerHTML = `Série ${currentMatchingSet + 1} / ${totalSets} — Paires trouvées : ${matchedPairs.length} / ${currentSetSize}`;
+            
+            if (matchedPairs.length === currentSetSize) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <h2 style="color: #27ae60;">Série terminée !</h2>
+                        <p style="font-size: 18px; margin-top: 20px;">
+                            Vous avez correctement associé tous les événements de cette série.
+                        </p>
+                        <button onclick="nextMatchingSet()" style="margin-top: 20px;">
+                            ${currentMatchingSet < totalSets - 1 ? 'Série suivante' : 'Terminer'}
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="matching-container">
+                    <div class="matching-column">
+                        <h3>Événements</h3>
+                        ${matchingEvents.map((item, index) => {
+                            const isMatched = matchedPairs.some(p => p.event === item.event);
+                            return `
+                                <div class="matching-item ${isMatched ? 'matched' : ''} ${selectedEvent === index ? 'selected' : ''}" 
+                                     onclick="${isMatched ? '' : `selectEvent(${index})`}">
+                                    ${item.event}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="matching-column">
+                        <h3>Dates</h3>
+                        ${matchingDates.map((item, index) => {
+                            const isMatched = matchedPairs.some(p => p.event === item.event);
+                            return `
+                                <div class="matching-item ${isMatched ? 'matched' : ''} ${selectedDate === index ? 'selected' : ''}" 
+                                     onclick="${isMatched ? '' : `selectDate(${index})`}">
+                                    ${item.date}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function nextMatchingSet() {
+            currentMatchingSet++;
+            loadMatchingSet();
+        }
+
+        function selectEvent(index) {
+            selectedEvent = index;
+            if (selectedDate !== null) {
+                checkMatch();
+            } else {
+                displayMatching();
+            }
+        }
+
+        function selectDate(index) {
+            selectedDate = index;
+            if (selectedEvent !== null) {
+                checkMatch();
+            } else {
+                displayMatching();
+            }
+        }
+
+        function checkMatch() {
+            const event = matchingEvents[selectedEvent];
+            const date = matchingDates[selectedDate];
+            
+            if (event.event === date.event) {
+                // Bonne paire
+                matchedPairs.push({event: event.event, date: date.date});
+                selectedEvent = null;
+                selectedDate = null;
+                displayMatching();
+            } else {
+                // Mauvaise paire - afficher temporairement en rouge
+                const container = document.getElementById('matching-container');
+                const eventElements = container.querySelectorAll('.matching-column:first-child .matching-item');
+                const dateElements = container.querySelectorAll('.matching-column:last-child .matching-item');
+                
+                eventElements[selectedEvent].classList.add('incorrect-match');
+                dateElements[selectedDate].classList.add('incorrect-match');
+                
+                setTimeout(() => {
+                    selectedEvent = null;
+                    selectedDate = null;
+                    displayMatching();
+                }, 1000);
+            }
+        }
+
+        function displayEvaluationQuestion() {
+            const container = document.getElementById('evaluation-question');
+            const progress = document.getElementById('evaluation-progress');
+            
+            if (currentQuestion >= shuffledQuestions.length) {
+                showResults();
+                return;
+            }
+            
+            const question = shuffledQuestions[currentQuestion];
+            progress.innerHTML = `Question ${currentQuestion + 1} / ${shuffledQuestions.length}`;
+            
+            const options = generateOptions(question.date);
+            
+            container.innerHTML = `
+                <div class="question">Quelle est la date de cet événement ?<br>
+                « ${question.event} »</div>
+                <div class="options" id="evaluation-options">
+                    ${options.map((opt, index) => `
+                        <div class="option" data-answer="${opt}" data-index="${index}">
+                            ${opt}
+                        </div>
+                    `).join('')}
+                </div>
+                <div id="evaluation-feedback"></div>
+            `;
+            
+            // Ajouter les événements click après création du DOM
+            document.querySelectorAll('#evaluation-options .option').forEach(option => {
+                option.addEventListener('click', function() {
+                    selectEvaluationAnswer(this.dataset.answer, question.date, question.event);
+                });
+            });
+        }
+
+        function selectEvaluationAnswer(selected, correct, event) {
+            const isCorrect = selected === correct;
+            
+            userAnswers.push({
+                event: event,
+                selected: selected,
+                correct: correct,
+                isCorrect: isCorrect
+            });
+            
+            // Désactiver les options et afficher le résultat
+            const options = document.querySelectorAll('#evaluation-options .option');
+            const feedbackDiv = document.getElementById('evaluation-feedback');
+            
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                const optAnswer = opt.dataset.answer;
+                if (optAnswer === correct) {
+                    opt.classList.add('correct');
+                } else if (optAnswer === selected) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            feedbackDiv.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
+            feedbackDiv.innerHTML = isCorrect 
+                ? '✓ Bonne réponse !' 
+                : `✗ La bonne réponse était : ${correct}`;
+            
+            // Ajouter le bouton suivant
+            feedbackDiv.innerHTML += '<br><button onclick="nextEvaluationQuestion()" style="margin-top: 15px;">Suivant</button>';
+        }
+        
+        function nextEvaluationQuestion() {
+            currentQuestion++;
+            displayEvaluationQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                document.getElementById('timer').textContent = 
+                    `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function showResults() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            showScreen('results-screen');
+            
+            const correctCount = userAnswers.filter(a => a.isCorrect).length;
+            const totalQuestions = userAnswers.length;
+            const percentage = Math.round((correctCount / totalQuestions) * 100);
+            
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            
+            document.getElementById('final-score').textContent = 
+                `${correctCount} / ${totalQuestions} (${percentage}%)`;
+            document.getElementById('time-taken').textContent = 
+                `Temps écoulé : ${minutes} min ${seconds} sec`;
+            
+            const detailsContainer = document.getElementById('results-details');
+            detailsContainer.innerHTML = `
+                <h2>Détail des réponses</h2>
+                ${userAnswers.map(answer => `
+                    <div class="result-item ${answer.isCorrect ? 'correct' : 'incorrect'}">
+                        <strong>${answer.event}</strong><br>
+                        ${answer.isCorrect 
+                            ? `✓ Bonne réponse : ${answer.correct}`
+                            : `✗ Votre réponse : ${answer.selected}<br>Bonne réponse : ${answer.correct}`
+                        }
+                    </div>
+                `).join('')}
+            `;
+        }
+    </script>
+    
+    <footer>
+        CC BY-SA S. Bruyère Février 2026<br>
+        <a href="https://processeur-d-histoire-2fcbc3.forge.apps.education.fr/" target="_blank">https://processeur-d-histoire-2fcbc3.forge.apps.education.fr/</a>
+    </footer>
+</body>
+</html>
